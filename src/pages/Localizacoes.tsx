@@ -50,14 +50,12 @@ export default function Localizacoes() {
                 setError(null)
 
                 const params = new URLSearchParams()
-
                 if (type) params.append("type", type)
-
                 params.append("page", String(page))
 
-                const response = await fetch(
-                    `https://rickandmortyapi.com/api/location?${params.toString()}`
-                )
+                const url = `https://rickandmortyapi.com/api/location?${params.toString()}`
+
+                const response = await fetch(url)
 
                 if (!response.ok) {
                     throw new Error("Nenhuma localização encontrada")

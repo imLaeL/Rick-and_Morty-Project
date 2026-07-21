@@ -12,6 +12,23 @@ interface CardLocationProps {
   residents: number
 }
 
+interface CharacterMini {
+  id: number
+  name: string
+}
+
+interface EpisodeCardProps {
+  code: string // ex: "S01E01"
+  name: string
+  airDate: string
+  totalCharacters: number
+  isExpanded: boolean
+  isLoadingCharacters: boolean
+  characters?: CharacterMini[]
+  onToggleCharacters: () => void
+}
+
+
 const typeMap: Record<
   string,
   {
@@ -123,4 +140,74 @@ function CardLocation({
   )
 }
 
-export { CardPersonagens, CardLocation };
+function getSeason(episodeCode: string): string {
+  const match = episodeCode.match(/S(\d+)E\d+/)
+  return match ? match[1] : ''
+}
+
+const seasonColors: Record<string, string> = {
+  '01': 'bg-green-500/10 text-green-500',
+  '02': 'bg-blue-500/10 text-blue-500',
+  '03': 'bg-orange-500/10 text-orange-500',
+  '04': 'bg-purple-500/10 text-purple-500',
+  '05': 'bg-pink-500/10 text-pink-500',
+}
+
+function EpisodeCard({
+  code,
+  name,
+  airDate,
+  totalCharacters,
+  isExpanded,
+  isLoadingCharacters,
+  characters,
+  onToggleCharacters,
+}: EpisodeCardProps) {
+
+  const season = getSeason(code)
+  const badgeColor = seasonColors[season] ?? 'bg-neutral-500/10 text-neutral-400'
+
+  return (
+    <div className="rounded-xl bg-neutral-900 border border-neutral-800 p-5">
+      <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${badgeColor}`}>
+        {code}
+      </span>
+
+      <h3 className="text-white font-semibold mt-3">{name}</h3>
+
+      <div className="flex items-center gap-4 text-neutral-400 text-sm mt-2">
+        <span>{airDate}</span>
+        <span>{totalCharacters} personagens</span>
+        <span># {code}</span>
+      </div>
+
+      <button
+        onClick={onToggleCharacters}
+        className="flex items-center gap-1 text-green-500 text-sm mt-3 cursor-pointer"
+      >
+        <span className={`transition-transform ${isExpanded ? 'rotate-0' : '-rotate-90'}`}>
+          ⌄
+        </span>
+        {isExpanded ? 'Ocultar personagens' : 'Ver personagens'}
+      </button>
+
+      {isExpanded && (
+        <div className="flex flex-wrap gap-2 mt-4">
+          {isLoadingCharacters && (
+            <span className="text-neutral-500 text-sm">Carregando...</span>
+          )}
+          {characters?.map((character) => (
+            <span
+              key={character.id}
+              className="px-3 py-1 rounded-lg bg-neutral-800 text-neutral-300 text-sm"
+            >
+              {character.name}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+export { CardPersonagens, CardLocation, EpisodeCard };
